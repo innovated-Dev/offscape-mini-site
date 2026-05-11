@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Book A Dispatch</title>
-    <!-- EmailJS SDK -->
-    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -54,7 +52,6 @@
             border-color: #c0392b;
         }
 
-        /* Validation states */
         input.invalid, select.invalid {
             border-color: #c0392b;
             background-color: #fff5f5;
@@ -103,7 +100,6 @@
             transform: none;
         }
 
-        /* ── THANK YOU MODAL ── */
         .modal-backdrop {
             display: none;
             position: fixed;
@@ -182,7 +178,6 @@
             font-family: inherit;
         }
 
-        /* ── RESPONSIVE ── */
         @media (max-width: 480px) {
             form {
                 padding: 24px 16px;
@@ -206,7 +201,6 @@
             <div class="modal-icon">🎉</div>
             <h2>Booking Received!</h2>
             <p>Thank you! Your dispatch has been booked. Please message us on WhatsApp to confirm your pickup and get matched with a rider.</p>
-            <!-- Replace with your actual WhatsApp number -->
             <a href="https://wa.me/2349110339553" target="_blank" class="modal-wa-btn">
                 <i class="fa-brands fa-whatsapp"></i> Message on WhatsApp
             </a>
@@ -214,13 +208,9 @@
         </div>
     </div>
 
-    <!-- Font Awesome for WhatsApp icon in modal -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <script>
-
-        // ── EmailJS Init ── Replace with your actual public key
-        emailjs.init("6XC6id0fHUbivXN9Q");
 
         const form = document.getElementById("form");
 
@@ -228,158 +218,88 @@
         const formDoc = {
             A: {
                 section1:{
-                        label: {
-                        text: "Sender Name",
-                        for: "senderName",
-                        },
+                        label: { text: "Sender Name", for: "senderName" },
                         input: {
-                            type: "text",
-                            name: "SenderName",
-                            value: "Mr Okiki Ventures",
-                            placeholder: "Mr OKiki Ventures",
-                            required: true,
-                            minLength: 2,
-                            maxLength: 50
+                            type: "text", name: "SenderName",
+                            value: "Mr Okiki Ventures", placeholder: "Mr OKiki Ventures",
+                            required: true, minLength: 2, maxLength: 50
                         }
                 },
                 section2:{
-                        label: {
-                            text: "Pick up Address",
-                            for: "pickupAddress",
-                        },
+                        label: { text: "Pick up Address", for: "pickupAddress" },
                         input: {
-                            type: "address",
-                            name: "pickupAddress",
+                            type: "address", name: "pickupAddress",
                             value: "No 33, Ajagugbade Avenue, New Bodija Estate, Ibadan",
                             placeholder: "No 33, Ajagugbade Avenue, New Bodija Estate, Ibadan",
                             required: true,
                         }
                 },
                 section3: {
-                        label: {
-                            text: "Sender Phone Number",
-                            for: "senderPhoneNumber",
-                        },
+                        label: { text: "Sender Phone Number", for: "senderPhoneNumber" },
                         input: {
-                            type: "tel",
-                            name: "senderPhoneNumber",
-                            value: "+234 800 000 0000",
-                            placeholder: "+234 800 000 0000",
+                            type: "tel", name: "senderPhoneNumber",
+                            value: "+234 800 000 0000", placeholder: "+234 800 000 0000",
                             required: true,
                         }
                 }
             },
             B: {
               section1:{
-                        label: {
-                        text: "Receiver Name",
-                        for: "receiverName",
-                        },
+                        label: { text: "Receiver Name", for: "receiverName" },
                         input: {
-                            type: "text",
-                            name: "receiverName",
-                            value: "Miss  Goodwills",
-                            placeholder: "Miss Goodwills",
-                            required: true,
-                            minLength: 2,
-                            maxLength: 50
+                            type: "text", name: "receiverName",
+                            value: "Miss  Goodwills", placeholder: "Miss Goodwills",
+                            required: true, minLength: 2, maxLength: 50
                         }
                 },
                 section2:{
-                        label: {
-                            text: "Drop Off Address",
-                            for: "dropOffAddress",
-                        },
+                        label: { text: "Drop Off Address", for: "dropOffAddress" },
                         input: {
-                            type: "address",
-                            name: "dropOffAddress",
+                            type: "address", name: "dropOffAddress",
                             value: "No 33, Ajagugbade Avenue, New Bodija Estate, Ibadan",
                             placeholder: "No 33, Ajagugbade Avenue, New Bodija Estate, Ibadan",
                             required: true,
                         }
                 },
                 section3: {
-                        label: {
-                            text: "Receiver Phone Number",
-                            for: "receiverPhoneNumber",
-                        },
+                        label: { text: "Receiver Phone Number", for: "receiverPhoneNumber" },
                         input: {
-                            type: "tel",
-                            name: "receiverPhoneNumber",
-                            value: "+234 800 000 0000",
-                            placeholder: "+234 800 000 0000",
+                            type: "tel", name: "receiverPhoneNumber",
+                            value: "+234 800 000 0000", placeholder: "+234 800 000 0000",
                             required: true,
                         }
                 }
             },
             C: {
                 section1:{
-                    label: {
-                        text: "Package Type",
-                        for: "packageType"
-                    }, 
+                    label: { text: "Package Type", for: "packageType" }, 
                     selects: {
-                        option1: {
-                            text: "Document",
-                            value: "document"
-                        }, 
-                        option2: {
-                            text: "Fragile / Perishable",
-                            value: "fragile"
-                        },
-                        option3: {
-                            text: "Clothes / Fashion",
-                            value: "small_parcel"
-                        },
-                        option4: {
-                            text: "Groceries / Super Mart",
-                            value: "groceries"
-                        },
-                        option5: {
-                            text: "Drugs / Medicine",
-                            value: "drugs"
-                        }
+                        option1: { text: "Document", value: "document" }, 
+                        option2: { text: "Fragile / Perishable", value: "fragile" },
+                        option3: { text: "Clothes / Fashion", value: "small_parcel" },
+                        option4: { text: "Groceries / Super Mart", value: "groceries" },
+                        option5: { text: "Drugs / Medicine", value: "drugs" }
                     }
                 },
                 section2: {
-                    label:{
-                        text: "Delivery Type", 
-                        for: "deliveryType"
-                    },
+                    label:{ text: "Delivery Type", for: "deliveryType" },
                     selects:{
-                        option1:{
-                            text: "Instant Delivery",
-                            value: "instant_delivery"
-                        },
-                        option2: {
-                            text: "Same-Day Delivery",
-                            value: "same_day_delivery"
-                        },
-                        option3: {
-                            text: "Next Day Delivery",
-                            value: "next_day_delivery"
-                        },
-                        option4: {
-                            text: "Night Delivery (coming soon)",
-                            value: "night_delivery"
-                        }
+                        option1:{ text: "Instant Delivery", value: "instant_delivery" },
+                        option2: { text: "Same-Day Delivery", value: "same_day_delivery" },
+                        option3: { text: "Next Day Delivery", value: "next_day_delivery" },
+                        option4: { text: "Night Delivery (coming soon)", value: "night_delivery" }
                     }
                 }
             }, 
             D: {
                 section1:{
-                    buttons:{
-                    type: "Submit",
-                    text: "Book A Dispatch"
-                }
+                    buttons:{ type: "Submit", text: "Book A Dispatch" }
                 }
             }
         }
 
-        // ── YOUR ORIGINAL render logic — untouched, just wrapped fields ──
+        // ── YOUR ORIGINAL render logic — untouched ──
         const formDocArray = Object.values(formDoc);
-
-        // Track all inputs/selects for validation
         const allFields = [];
 
         formDocArray.forEach((formDoc)=>{
@@ -397,7 +317,6 @@
                 }
 
                 if(section.input){
-                    // Wrap label + input in a field-wrap div
                     const wrap = document.createElement('div');
                     wrap.className = 'field-wrap';
 
@@ -412,7 +331,6 @@
                     if(section.input.maxLength) input.setAttribute('maxLength', section.input.maxLength);
                     if(section.input.name) input.setAttribute('name', section.input.name);
 
-                    // Error message span
                     const errSpan = document.createElement('span');
                     errSpan.className = 'error-msg';
                     errSpan.textContent = `${section.label.text} is required.`;
@@ -421,7 +339,6 @@
                     wrap.appendChild(errSpan);
                     form.appendChild(wrap);
 
-                    // Track the actual input we appended
                     allFields.push({ wrap, errSpan, required: section.input.required });
                 }
                     
@@ -439,8 +356,9 @@
                     wrap.appendChild(lbl);
 
                     const select = document.createElement("select");
+                    select.setAttribute('name', section.label.for);
+
                     const optionArray = Object.values(section.selects);
-                     select.setAttribute('name', section.label.for);
 
                     optionArray.forEach((optIN)=>{
                         const option = document.createElement("option");
@@ -458,11 +376,10 @@
         // ── VALIDATION helper ──
         function validateForm() {
             let valid = true;
-            const inputs  = form.querySelectorAll('input');
-            const selects = form.querySelectorAll('select');
+            const inputs = form.querySelectorAll('input');
 
             inputs.forEach((inp) => {
-                const wrap   = inp.closest('.field-wrap');
+                const wrap = inp.closest('.field-wrap');
                 const errSpan = wrap ? wrap.querySelector('.error-msg') : null;
 
                 if (inp.required && !inp.value.trim()) {
@@ -492,36 +409,62 @@
             submitBtn.disabled = true;
             submitBtn.textContent = 'Sending...';
 
-            // Collect form data for EmailJS
+            // Collect form data
             const inputs  = form.querySelectorAll('input');
             const selects = form.querySelectorAll('select');
             const templateParams = {};
 
-            inputs.forEach(inp => {
-                if (inp.name) templateParams[inp.name] = inp.value;
-            });
-            selects.forEach(sel => {
-                if (sel.name) templateParams[sel.name] = sel.value;
+            inputs.forEach((inp, index) => {
+                const fallbackNames = ['SenderName', 'pickupAddress', 'senderPhoneNumber', 'receiverName', 'dropOffAddress', 'receiverPhoneNumber'];
+                const key = inp.name || fallbackNames[index];
+                if (key) templateParams[key] = inp.value;
             });
 
-            // ── Replace with your EmailJS Service ID & Template ID ──
-            emailjs.send("service_tn2ieq9", "template_el8f4cm", {
-                ...templateParams,
-                to_email: "cabinetoffscape@gmail.com",  
-                to_name: "OffScape Admin"
-            } )
-                .then(() => {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = 'Book A Dispatch';
+            selects.forEach((sel, index) => {
+                const fallbackNames = ['packageType', 'deliveryType'];
+                const key = sel.name || fallbackNames[index];
+                if (key) templateParams[key] = sel.value;
+            });
+
+            // ── Web3Forms — free, no CORS issues, no subscription needed ──
+            // 1. Go to https://web3forms.com
+            // 2. Enter cabinetoffscape@gmail.com and click "Create Access Key"
+            // 3. Check your email, copy the access key and paste it below
+            fetch("https://api.web3forms.com/submit", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    access_key: "2dea951e-7523-4f88-8a0f-b6cfef9b7771", // ← paste key here
+                    subject: "🚀 New Dispatch Booking - " + (templateParams.SenderName || "Customer"),
+                    from_name: "OffScape Booking System",
+                    "Sender Name":      templateParams.SenderName,
+                    "Pickup Address":   templateParams.pickupAddress,
+                    "Sender Phone":     templateParams.senderPhoneNumber,
+                    "Receiver Name":    templateParams.receiverName,
+                    "Drop-off Address": templateParams.dropOffAddress,
+                    "Receiver Phone":   templateParams.receiverPhoneNumber,
+                    "Package Type":     templateParams.packageType,
+                    "Delivery Type":    templateParams.deliveryType,
+                })
+            })
+            .then(res => res.json())
+            .then((data) => {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Book A Dispatch';
+                if (data.success) {
                     form.reset();
                     document.getElementById('thankYouModal').classList.add('open');
-                })
-                .catch((err) => {
-                    console.error("EmailJS error:", err);
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = 'Book A Dispatch';
+                } else {
+                    console.error("Web3Forms error:", data);
                     alert('Something went wrong. Please try again or contact us on WhatsApp.');
-                });
+                }
+            })
+            .catch((err) => {
+                console.error("Fetch error:", err);
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Book A Dispatch';
+                alert('Something went wrong. Please try again or contact us on WhatsApp.');
+            });
         });
 
         // ── Clear validation on input ──
@@ -541,7 +484,6 @@
             document.getElementById('thankYouModal').classList.remove('open');
         });
 
-        // Close modal when clicking backdrop
         document.getElementById('thankYouModal').addEventListener('click', function(e) {
             if (e.target === this) this.classList.remove('open');
         });
