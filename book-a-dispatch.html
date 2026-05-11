@@ -440,6 +440,7 @@
 
                     const select = document.createElement("select");
                     const optionArray = Object.values(section.selects);
+                     select.setAttribute('name', section.label.for);
 
                     optionArray.forEach((optIN)=>{
                         const option = document.createElement("option");
