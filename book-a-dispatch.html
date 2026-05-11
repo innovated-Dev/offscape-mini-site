@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book A Dispatch</title>
+    <!-- EmailJS SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            max-width: 600px;
+            place-items: center;
+            margin: auto;
+            background-color: #ffffff;
+            font-family: "Plus Jakarta Sans", -apple-system, sans-serif;
+            padding: 20px;
+        }
+
+        .book-a-dispatch {
+            text-align: center;
+            margin-bottom: 20px;
+            margin-top: 20px;
+            font-size: 1.5rem;
+            color: #071620;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            padding: 40px;
+            background-color: #0716201b;
+            border-radius: 10px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid #071620;
+            font-family: inherit;
+            font-size: 0.95rem;
+            transition: border-color 0.2s ease;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #c0392b;
+        }
+
+        /* Validation states */
+        input.invalid, select.invalid {
+            border-color: #c0392b;
+            background-color: #fff5f5;
+        }
+
+        .error-msg {
+            color: #c0392b;
+            font-size: 0.78rem;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .field-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-weight: 900;
+        }
+
+        button {
+            background-color: #c0392b;
+            color: #ffffff;
+            padding: 12px;
+            width: 50%;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+            align-self: center;
+        }
+
+        button:hover {
+            background-color: #a93226;
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            background-color: #aaa;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ── THANK YOU MODAL ── */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 40px 32px;
+            max-width: 380px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.85); opacity: 0; }
+            to   { transform: scale(1);    opacity: 1; }
+        }
+
+        .modal-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+        }
+
+        .modal h2 {
+            color: #071620;
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+        }
+
+        .modal p {
+            color: #444;
+            font-size: 0.95rem;
+            margin: 0 0 24px;
+        }
+
+        .modal-wa-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #25d366;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: background 0.2s ease;
+        }
+
+        .modal-wa-btn:hover {
+            background-color: #1ebe5d;
+        }
+
+        .modal-close {
+            display: block;
+            margin-top: 14px;
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 0.85rem;
+            cursor: pointer;
+            width: auto;
+            padding: 4px;
+            font-family: inherit;
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 480px) {
+            form {
+                padding: 24px 16px;
+                gap: 1.4rem;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h3 class="book-a-dispatch">Book A Dispatch</h3>
+
+    <form action="" id="form" novalidate></form>
+
+    <!-- Thank You Modal -->
+    <div class="modal-backdrop" id="thankYouModal">
+        <div class="modal">
+            <div class="modal-icon">🎉</div>
+            <h2>Booking Received!</h2>
+            <p>Thank you! Your dispatch has been booked. Please message us on WhatsApp to confirm your pickup and get matched with a rider.</p>
+            <!-- Replace with your actual WhatsApp number -->
+            <a href="https://wa.me/2349110339553" target="_blank" class="modal-wa-btn">
+                <i class="fa-brands fa-whatsapp"></i> Message on WhatsApp
+            </a>
+            <button class="modal-close" id="closeModal">Close</button>
+        </div>
+    </div>
+
+    <!-- Font Awesome for WhatsApp icon in modal -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <script>
+        let YOUR_EMAILJS_PUBLIC_KEY = "6XC6id0fHUbivXN9Q";
+        let YOUR_SERVICE_ID = "service_tn2ieq9";
+        let YOUR_TEMPLATE_ID = "template_el8f4cm";
+
+        // ── EmailJS Init ── Replace with your actual public key
+        emailjs.init("YOUR_EMAILJS_PUBLIC_KEY");
+
+        const form = document.getElementById("form");
+
+        // ── YOUR ORIGINAL formDoc — untouched ──
+        const formDoc = {
+            A: {
+                section1:{
+                        label: {
+                        text: "Sender Name",
+                        for: "senderName",
+                        },
+                        input: {
+                            type: "text",
+                            name: "SenderName",
+                            value: "Mr Okiki Ventures",
+                            placeholder: "Mr OKiki Ventures",
+                            required: true,
+                            minLength: 2,
+                            maxLength: 50
+                        }
+                },
+                section2:{
+                        label: {
+                            text: "Pick up Address",
+                            for: "pickupAddress",
+                        },
+                        input: {
+                            type: "address",
+                            name: "pickupAddress",
+                            value: "No 33, Ajagugbade Avenue, New Bodija Estate, Ibadan",
+                            placeholder: "No 33, Ajagugbade Avenue, New Bodija Estate, Ibadan",
+                            required: true,
+                        }
+                },
+                section3: {
+                        label: {
+                            text: "Sender Phone Number",
+                            for: "senderPhoneNumber",
+                        },
+                        input: {
+                            type: "tel",
+                            name: "senderPhoneNumber",
+                            value: "+234 800 000 0000",
+                            placeholder: "+234 800 000 0000",
+                            required: true,
+                        }
+                }
+            },
+            B: {
+              section1:{
+                        label: {
+                        text: "Receiver Name",
+                        for: "receiverName",
+                        },
+                        input: {
+                            type: "text",
+                            name: "receiverName",
+                            value: "Miss  Goodwills",
+                            placeholder: "Miss Goodwills",
+                            required: true,
+                            minLength: 2,
+                            maxLength: 50
+                        }
+                },
+                section2:{
+                        label: {
+                            text: "Drop Off Address",
+                            for: "dropOffAddress",
+                        },
+                        input: {
+                            type: "address",
+                            name: "dropOffAddress",
+                            value: "No 33, Ajagugbade Avenue, New Bodija Estate, Ibadan",
+                            placeholder: "No 33, Ajagugbade Avenue, New Bodija Estate, Ibadan",
+                            required: true,
+                        }
+                },
+                section3: {
+                        label: {
+                            text: "Receiver Phone Number",
+                            for: "receiverPhoneNumber",
+                        },
+                        input: {
+                            type: "tel",
+                            name: "receiverPhoneNumber",
+                            value: "+234 800 000 0000",
+                            placeholder: "+234 800 000 0000",
+                            required: true,
+                        }
+                }
+            },
+            C: {
+                section1:{
+                    label: {
+                        text: "Package Type",
+                        for: "packageType"
+                    }, 
+                    selects: {
+                        option1: {
+                            text: "Document",
+                            value: "document"
+                        }, 
+                        option2: {
+                            text: "Fragile / Perishable",
+                            value: "fragile"
+                        },
+                        option3: {
+                            text: "Clothes / Fashion",
+                            value: "small_parcel"
+                        },
+                        option4: {
+                            text: "Groceries / Super Mart",
+                            value: "groceries"
+                        },
+                        option5: {
+                            text: "Drugs / Medicine",
+                            value: "drugs"
+                        }
+                    }
+                },
+                section2: {
+                    label:{
+                        text: "Delivery Type", 
+                        for: "deliveryType"
+                    },
+                    selects:{
+                        option1:{
+                            text: "Instant Delivery",
+                            value: "instant_delivery"
+                        },
+                        option2: {
+                            text: "Same-Day Delivery",
+                            value: "same_day_delivery"
+                        },
+                        option3: {
+                            text: "Next Day Delivery",
+                            value: "next_day_delivery"
+                        },
+                        option4: {
+                            text: "Night Delivery (coming soon)",
+                            value: "night_delivery"
+                        }
+                    }
+                }
+            }, 
+            D: {
+                section1:{
+                    buttons:{
+                    type: "Submit",
+                    text: "Book A Dispatch"
+                }
+                }
+            }
+        }
+
+        // ── YOUR ORIGINAL render logic — untouched, just wrapped fields ──
+        const formDocArray = Object.values(formDoc);
+
+        // Track all inputs/selects for validation
+        const allFields = [];
+
+        formDocArray.forEach((formDoc)=>{
+            const label = document.createElement('label');
+            const input = document.createElement('input');
+            const button = document.createElement('button');
+
+            const sectionArray = Object.values(formDoc);
+
+            sectionArray.forEach((section)=>{
+
+                if(section.label){
+                    label.textContent = section.label.text;
+                    label.setAttribute('for', section.label.for); 
+                }
+
+                if(section.input){
+                    // Wrap label + input in a field-wrap div
+                    const wrap = document.createElement('div');
+                    wrap.className = 'field-wrap';
+
+                    const lbl = label.cloneNode(true);
+                    wrap.appendChild(lbl);
+
+                    input.setAttribute('type', section.input.type === 'address' ? 'text' : section.input.type);
+                    input.setAttribute('value', section.input.value);
+                    input.setAttribute('placeholder', section.input.placeholder);
+                    input.setAttribute('required', section.input.required);
+                    if(section.input.minLength) input.setAttribute('minLength', section.input.minLength);
+                    if(section.input.maxLength) input.setAttribute('maxLength', section.input.maxLength);
+                    if(section.input.name) input.setAttribute('name', section.input.name);
+
+                    // Error message span
+                    const errSpan = document.createElement('span');
+                    errSpan.className = 'error-msg';
+                    errSpan.textContent = `${section.label.text} is required.`;
+
+                    wrap.appendChild(input.cloneNode(true));
+                    wrap.appendChild(errSpan);
+                    form.appendChild(wrap);
+
+                    // Track the actual input we appended
+                    allFields.push({ wrap, errSpan, required: section.input.required });
+                }
+                    
+                if(section.buttons){
+                    button.textContent = section.buttons.text;
+                    button.setAttribute('type', section.buttons.type);
+                    form.appendChild(button);
+                }
+
+                if(section.selects){
+                    const wrap = document.createElement('div');
+                    wrap.className = 'field-wrap';
+
+                    const lbl = label.cloneNode(true);
+                    wrap.appendChild(lbl);
+
+                    const select = document.createElement("select");
+                    const optionArray = Object.values(section.selects);
+
+                    optionArray.forEach((optIN)=>{
+                        const option = document.createElement("option");
+                        option.textContent = optIN.text;
+                        option.setAttribute('value', optIN.value);
+                        select.appendChild(option);
+                    });
+
+                    wrap.appendChild(select);
+                    form.appendChild(wrap);
+                }
+            });
+        });
+
+        // ── VALIDATION helper ──
+        function validateForm() {
+            let valid = true;
+            const inputs  = form.querySelectorAll('input');
+            const selects = form.querySelectorAll('select');
+
+            inputs.forEach((inp) => {
+                const wrap   = inp.closest('.field-wrap');
+                const errSpan = wrap ? wrap.querySelector('.error-msg') : null;
+
+                if (inp.required && !inp.value.trim()) {
+                    inp.classList.add('invalid');
+                    if (errSpan) errSpan.style.display = 'block';
+                    valid = false;
+                } else if (inp.type === 'tel' && inp.value.trim() && !/^[+\d\s\-()]{7,15}$/.test(inp.value.trim())) {
+                    inp.classList.add('invalid');
+                    if (errSpan) { errSpan.textContent = 'Enter a valid phone number.'; errSpan.style.display = 'block'; }
+                    valid = false;
+                } else {
+                    inp.classList.remove('invalid');
+                    if (errSpan) errSpan.style.display = 'none';
+                }
+            });
+
+            return valid;
+        }
+
+        // ── SUBMIT listener ──
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            if (!validateForm()) return;
+
+            const submitBtn = form.querySelector('button[type="Submit"], button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
+
+            // Collect form data for EmailJS
+            const inputs  = form.querySelectorAll('input');
+            const selects = form.querySelectorAll('select');
+            const templateParams = {};
+
+            inputs.forEach(inp => {
+                if (inp.name) templateParams[inp.name] = inp.value;
+            });
+            selects.forEach(sel => {
+                if (sel.name) templateParams[sel.name] = sel.value;
+            });
+
+            // ── Replace with your EmailJS Service ID & Template ID ──
+            emailjs.send("YOUR_SERVICE_ID", "YOUR_TEMPLATE_ID", templateParams)
+                .then(() => {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Book A Dispatch';
+                    form.reset();
+                    document.getElementById('thankYouModal').classList.add('open');
+                })
+                .catch((err) => {
+                    console.error("EmailJS error:", err);
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Book A Dispatch';
+                    alert('Something went wrong. Please try again or contact us on WhatsApp.');
+                });
+        });
+
+        // ── Clear validation on input ──
+        form.addEventListener('input', function(e) {
+            if (e.target.tagName === 'INPUT') {
+                e.target.classList.remove('invalid');
+                const wrap = e.target.closest('.field-wrap');
+                if (wrap) {
+                    const err = wrap.querySelector('.error-msg');
+                    if (err) err.style.display = 'none';
+                }
+            }
+        });
+
+        // ── Modal close ──
+        document.getElementById('closeModal').addEventListener('click', function() {
+            document.getElementById('thankYouModal').classList.remove('open');
+        });
+
+        // Close modal when clicking backdrop
+        document.getElementById('thankYouModal').addEventListener('click', function(e) {
+            if (e.target === this) this.classList.remove('open');
+        });
+    </script>
+</body>
+</html>
