@@ -218,12 +218,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <script>
-        let YOUR_EMAILJS_PUBLIC_KEY = "6XC6id0fHUbivXN9Q";
-        let YOUR_SERVICE_ID = "service_tn2ieq9";
-        let YOUR_TEMPLATE_ID = "template_el8f4cm";
 
         // ── EmailJS Init ── Replace with your actual public key
-        emailjs.init("YOUR_EMAILJS_PUBLIC_KEY");
+        emailjs.init("6XC6id0fHUbivXN9Q");
 
         const form = document.getElementById("form");
 
@@ -507,7 +504,11 @@
             });
 
             // ── Replace with your EmailJS Service ID & Template ID ──
-            emailjs.send("YOUR_SERVICE_ID", "YOUR_TEMPLATE_ID", templateParams)
+            emailjs.send("service_tn2ieq9", "template_el8f4cm", {
+                ...templateParams,
+                to_email: "cabinetoffscape@gmail.com",  
+                to_name: "OffScape Admin"
+            } )
                 .then(() => {
                     submitBtn.disabled = false;
                     submitBtn.textContent = 'Book A Dispatch';
